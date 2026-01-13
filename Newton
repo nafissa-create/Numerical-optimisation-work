@@ -1,0 +1,35 @@
+import numpy as np
+from sympy import symbols, sympify, diff, hessian, lambdify
+
+funct = input("Enter a function of two variables f(x1,x2): ")
+x1, x2 = symbols("x1 x2")
+f_exp = sympify(funct)
+f = lambdify((x1, x2), f_exp, "numpy")
+
+grad_f_exp = [diff(f_exp, x1), diff(f_exp, x2)]
+grad_f = lambdify((x1, x2), grad_f_exp, "numpy")
+hess_f_exp = hessian(f_exp, (x1, x2))
+hess_f = lambdify((x1, x2), hess_f_exp, "numpy")
+
+x_input = input("Enter your starting guess X0 (can be [x1, x2] or [[x1],[x2]]): ")
+x = np.array(eval(x_input), dtype=float).flatten()
+
+
+def newton_method(f, grad_f, hess_f, x):
+    k = 0
+    g = np.array(grad_f(x[0], x[1]), dtype=float)
+    while np.linalg.norm(g) > 0.0005:
+        h = np.array(hess_f(x[0], x[1]), dtype=float)
+        B = np.linalg.inv(h)
+        p = -B @ g
+        x = x + p
+        g = np.array(grad_f(x[0], x[1]), dtype=float)
+        k += 1
+        # As long as the norm of the gradient is greater than 0.0005 we iterate
+    print(f"Converged after {k} iterations.")
+    # Prints the number of iterations to get the optimal solution
+    print("The optimal solution is:", x)
+    return x
+
+
+newton_method(f, grad_f, hess_f, x)

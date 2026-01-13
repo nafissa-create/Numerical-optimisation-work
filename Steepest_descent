@@ -1,0 +1,56 @@
+import numpy as np
+# deals with matrices
+from sympy import symbols, sympify, diff, lambdify
+# symbols convert variables inputs to math symbols
+# sympify convert string function input to math function
+# diff computes the differential of a function
+# lamddify replace symbols(variables) by their numerical values in the function
+from scipy.optimize import minimize_scalar
+
+# minimize_scalar computes the value that minimizes the function
+
+func_str = input("Enter your function f(x1, x2): ")
+x1, x2 = symbols('x1 x2')
+f_expr = sympify(func_str)
+# The user inputs a 2 variables functions that is converted to math function
+
+f = lambdify((x1, x2), f_expr, 'numpy')
+# The input function is computed with the values of the input variables
+
+
+grad_f_expr = [diff(f_expr, x1), diff(f_expr, x2)]
+# The gradient of f is computed with respect to x1 and x2
+grad_f = lambdify((x1, x2), grad_f_expr, 'numpy')
+# The gradient is computed using the numerical values of x1 and x2 and presented as matrix using numpy
+
+x_input = input("Enter your starting guess X0 (can be [x1, x2] or [[x1],[x2]]): ")
+x = np.array(eval(x_input), dtype=float).flatten()
+
+
+# The user inputs a 1 by 2 or a 2 by 1 matrix as a starting guess
+
+def steepest_descent(f, grad_f, x):
+    k = 0
+    g = np.array(grad_f(x[0], x[1]), dtype=float)
+    # gradient computed with numerical values of x1 and x2
+
+    while np.linalg.norm(g) > 0.0005:
+        p = -g
+        alpha = line_search(lambda a: f(*(x + a * p)), x, p)
+        x = x + alpha * p
+        g = np.array(grad_f(x[0], x[1]), dtype=float)
+        k += 1
+    # As long as the norm of the gradient is greater than 0.0005 we iterate
+    print(f"Converged after {k} iterations.")
+    # Prints the number of iterations to get the optimal solution
+    print("The optimal solution is:", x)
+    return x
+
+
+def line_search(f_line, x, p):
+    result = minimize_scalar(lambda a: f_line(a))
+    return result.x
+
+
+
+steepest_descent(f, grad_f, x)

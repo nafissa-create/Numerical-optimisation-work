@@ -1,0 +1,25 @@
+import numpy as np
+from sympy import symbols, sympify, Matrix, lambdify
+
+funct = input("Enter your vector function f(x1, x2) as [f1, f2]: ")
+x1, x2 = symbols("x1 x2")
+f_exp = Matrix(sympify(funct))
+f = lambdify((x1,x2), f_exp, "numpy")
+J_exp = f_exp.jacobian([x1, x2])
+J = lambdify((x1, x2), J_exp, "numpy")
+x_input = input("Enter your starting guess X0 (can be [x1, x2] or [[x1],[x2]]): ")
+x = np.array(eval(x_input), dtype=float).flatten()
+
+
+def gauss_newton(f, J, x):
+    grad = np.array(J(x[0], x[1]), dtype=float).T @ np.array(f(x[0], x[1]), dtype=float).reshape(-1, 1)
+    k = 0
+    while np.linalg.norm(grad) > 0.0005:
+        p = -np.linalg.inv(np.array(J(x[0], x[1]), dtype=float).T @ np.array(J(x[0], x[1]), dtype=float)) @ grad
+        x = x + p.flatten()
+        grad = np.array(J(x[0], x[1]), dtype=float).T @ np.array(f(x[0], x[1]), dtype=float).reshape(-1, 1)
+        k +=1
+    print(f"Converged after {k} iterations.")
+    print(f"The optimal solution is: {x}")
+    return x
+gauss_newton(f, J, x)

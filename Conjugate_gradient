@@ -1,0 +1,26 @@
+import numpy as np
+
+mat = np.array(eval(input("Enter a 2x2 matrix as [[a,b],[c,d]]: ")))
+b = np.array(eval(input("Enter a 2x1 vector: ")))
+x = np.array(eval(input("Enter starting guess x0: ")), dtype=float).flatten()
+
+
+def conjugate_gradient(mat, b, x):
+    b = b.flatten()
+    x = x.flatten()
+    k = 0
+    r = (b - mat @ x).flatten()
+    p = - r.copy()
+    while np.linalg.norm(r) > 0.0005:
+          alpha = (r.T @ r) / (r.T @ mat @ p)
+          x = x + alpha * p
+          r = r - alpha * mat @ p
+          beta = (r.T @ mat @ p) / (p.T @ mat @ p)
+          p = -r + beta * p
+          k +=1
+    print(f"Converged after {k} iterations.")
+    print(f"The optimal solution is: {x.flatten()}")
+
+    return x
+
+conjugate_gradient(mat, b, x)
